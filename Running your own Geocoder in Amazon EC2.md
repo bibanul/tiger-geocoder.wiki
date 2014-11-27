@@ -28,6 +28,13 @@ When choosing an [EC2 Instance Type](http://aws.amazon.com/ec2/pricing/), the fo
 
 You can definitely install on less powerful instance types such as t2.medium but, the RPS (request per second) throughput will be greatly reduced. Geocoding Intersections is particularly heavy due to the nature of the operation that reads all matches for 2 streets and attempts to see if their GeoShape intersects. This can yield as much as several thousand matches that need intersected and tested.
 
+### Launching a TIGER Geocoder Instance
+To get started, [launch a new EC2 Instance as described here](http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/launching-instance.html)
+
+At step 4, choose "AWS Marketplace" and search for: TIGER Geocoder
+
+Complete the rest of the steps as outlined in the AWS Guide.
+
 ### Types of installation and use
 TIGER Geocoder AMI can be used in 2 modes:
 
