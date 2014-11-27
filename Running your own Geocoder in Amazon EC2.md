@@ -27,13 +27,38 @@ When choosing an [EC2 Instance Type](http://aws.amazon.com/ec2/pricing/), the fo
 
 You can definitely install on less powerful instance types such as t2.medium but, the RPS (request per second) throughput will be greatly reduced. Geocoding Intersections is particularly heavy due to the nature of the operation that reads all matches for 2 streets and attempts to see if their GeoShape intersects. This can yield as much as several thousand matches that need intersected and tested.
 
+### Types of installation and use
+TIGER Geocoder AMI can be used in 2 modes:
+
+1. As TIGER Postgress Geocoder database only.
+In this mode you simply connect on Postgres port 5432 and execute queries against TIGER database directly as you find fit. Your benefit in this case is having a full TIGER database and PostGis support in your application.
+
+2. As HTTP REST JSON API server.
+In this mode you leverage extra code we put on the server to give you a full API level interface accessible on HTTP Port 80. You can issue REST transactions against the API in a similar manner to Google Maps API. Details on the REST API methods. The advantage here is that you don't need to form your Postgres queries, also the Geocoding responses are automatically cached in local Redis server and used for same identical address query. Redis response time is in the 1-2 ms vs Tiger's 100-400ms range. Also there is fallback on Google Maps API in case TIGER can't resolve a certain address or the accuracy makes it unusable.
+
+### Security and Amazon EC2
+By default when you launch the API inside EC2 you will be asked to configure the security and what ports are open and who has access to them. TIGER Geocoder opens up two ports 5432 for Postgres access and 80 for REST API access. You control access to these ports via your security policy.
+
+If you choose to make postgres port accessible from outside please note, that you will need to change the default postgres security model /etc/postgresql/9.3/main/pg_hba.conf file to allow remote connections. Uncomment the following line:
+
+`# IPv4 local connections:`
+
+`#host    geocoder        tiger           all                     password`
+
+The Ubuntu installation has no public access. You will need to connect using your PEM key issued under your EC2 account. This is standard security procedure that EC2 recommends.
+
 ### Adjusting Postgres parameters
 Based on the EC2 instance size you choose, you need to make few adjustments to tell Postgres how much memory you've allocated. More is always better when dealing with geocoding, however, based on our various load tests, we determined that 15GB of RAM is a decent minimum with 30GB of RAM being ideal for high volume daily jobs.
 
 Once you connect to your instance as superuser, edit:
 /etc/postgresql/9.3/main/postgresql.conf 
+* shared_buffers = INSTANCE RAM * 0.125 (example: 4GB). Min 900MB, Max 4GB
+* effective_cache_size = INSTANCE RAM * 0.70 (example 24GB). This has a huge effect on response time.
 
+Everything else is already tuned.
 
+### Adjusting Redis parameters
+Redis is used to cache geocoding results. Every time
 
 ### Dealing with disasters
 The good news is that the TIGER Geocoder AMI is a read only server (except redis caching). It does not need to write data on the Postgres database hence, in case your machine is lost, you simply can launch a new AMI and get going in few minutes. The only recoverable loss is the already geocoded addresses that were stored in Redis server cache, but that cache is being rebuilt as you resume geocoding again.
