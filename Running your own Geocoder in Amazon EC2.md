@@ -11,6 +11,7 @@ The following is currently installed on the AMI:
 - Postgres 9.3
 - Postgis 2.1
 - TIGER 2013 database
+- Zillow Neighborhoods Shapefiles
 - Redis 2.6
 - NodeJs 10.32
 
@@ -34,7 +35,7 @@ TIGER Geocoder AMI can be used in 2 modes:
 In this mode you simply connect on Postgres port 5432 and execute queries against TIGER database directly as you find fit. Your benefit in this case is having a full TIGER database and PostGis support in your application.
 
 2. As HTTP REST JSON API server.
-In this mode you leverage extra code we put on the server to give you a full API level interface accessible on HTTP Port 80. You can issue REST transactions against the API in a similar manner to Google Maps API. Details on the REST API methods. The advantage here is that you don't need to form your Postgres queries, also the Geocoding responses are automatically cached in local Redis server and used for same identical address query. Redis response time is in the 1-2 ms vs Tiger's 100-400ms range. Also there is fallback on Google Maps API in case TIGER can't resolve a certain address or the accuracy makes it unusable.
+In this mode you leverage extra code we put on the server to give you a full API level interface accessible on HTTP Port 80. You can issue REST transactions against the API in a similar manner to Google Maps API. [Details on the REST API methods](https://github.com/bibanul/tiger-geocoder/wiki/REST-JSON-API). The advantage here is that you don't need to form your Postgres queries, also the Geocoding responses are automatically cached in local Redis server and used for same identical address query. Redis response time is in the 1-2 ms vs Tiger's 100-400ms range. In addition, the geocoded response returns the TIGER geoids, that is, ids for each geo part such as city, state, county etc). This is useful to cross reference with external data such as CENSUS. There is fallback on Google Maps API in case TIGER can't resolve a certain address or the accuracy makes it unusable.
 
 ### Security and Amazon EC2
 By default when you launch the API inside EC2 you will be asked to configure the security and what ports are open and who has access to them. TIGER Geocoder opens up two ports 5432 for Postgres access and 80 for REST API access. You control access to these ports via your security policy.
