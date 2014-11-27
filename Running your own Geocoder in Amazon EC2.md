@@ -76,3 +76,11 @@ When adjusting this, please consider the memory amount you allocated to Postgres
 The good news is that the TIGER Geocoder AMI is a read only server (except redis caching). It does not need to write data on the Postgres database hence, in case your machine is lost, you simply can launch a new AMI and get going in few minutes. The only recoverable loss is the already geocoded addresses that were stored in Redis server cache, but that cache is being rebuilt as you resume geocoding again.
 
 ### Troubleshooting
+To monitor Postgres activity simply watch the logfile:
+
+`tail /var/log/postgresql/postgresql-9.3-main.log -f`
+
+If you are using the REST API, monitor the logfile as follows:
+
+`tail /var/log/node.log -f`
+
