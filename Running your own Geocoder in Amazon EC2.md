@@ -58,7 +58,11 @@ Once you connect to your instance as superuser, edit:
 Everything else is already tuned.
 
 ### Adjusting Redis parameters
-Redis is used to cache geocoding results. Every time
+Redis is used to cache geocoding results when using REST JSON API. Every time a geocoding request is successfully resolved, it's also cached in redis for 3 months. Redis is configured to use default LRU (Least Recently Used) mechanism to scavenge the records when it runs out of memory. It also persists the memory to disk, if you need to restart your instance for whatever reason. The only parameter that needs adjusted is how much memory you allow Redis to use. The default is 500MB. To change this edit /etc/redis.redis.conf
+
+`maxmemory 500mb`
+
+When adjusting this, please consider the memory amount you allocated to Postgres as well.
 
 ### Dealing with disasters
 The good news is that the TIGER Geocoder AMI is a read only server (except redis caching). It does not need to write data on the Postgres database hence, in case your machine is lost, you simply can launch a new AMI and get going in few minutes. The only recoverable loss is the already geocoded addresses that were stored in Redis server cache, but that cache is being rebuilt as you resume geocoding again.
