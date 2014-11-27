@@ -84,3 +84,6 @@ If you are using the REST API, monitor the logfile as follows:
 
 `tail /var/log/node.log -f`
 
+To restart the TIGER Geocoder Service run:
+
+`sudo service tiger-geocoder restart`
